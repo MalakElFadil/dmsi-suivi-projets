@@ -52,7 +52,7 @@ export default function Equipes() {
       setIdChefEquipe('');
       await chargerEquipes();
     } catch (err) {
-      setErreurFormulaire(err.response?.data?.message || 'Impossible de créer l\'équipe.');
+      setErreurFormulaire(err.response?.data?.message || "Impossible de créer l'équipe.");
     } finally {
       setEnvoiEnCours(false);
     }
@@ -60,27 +60,37 @@ export default function Equipes() {
 
   return (
     <Layout>
-      <h1>Équipes</h1>
+      <div className="entete-page">
+        <h1>Équipes</h1>
+        <p className="sous-titre-page">Gestion et composition des équipes projet</p>
+      </div>
 
-      {chargement && <p>Chargement...</p>}
+      {chargement && <p className="sous-titre-page">Chargement...</p>}
       {erreur && <div className="message-erreur">{erreur}</div>}
 
-      <div className="liste-cartes">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
         {equipes.map((eq) => (
-          <Link to={`/equipes/${eq.id_equipe}`} className="carte" key={eq.id_equipe}>
-            <h3>{eq.nom_equipe}</h3>
-            <p>
-              Chef d'équipe : {eq.chefEquipe?.prenom} {eq.chefEquipe?.nom}
+          <Link
+            to={`/equipes/${eq.id_equipe}`}
+            className="panneau"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            key={eq.id_equipe}
+          >
+            <h3 style={{ margin: '0 0 6px 0' }}>{eq.nom_equipe}</h3>
+            <p className="sous-titre-page" style={{ margin: 0 }}>
+              Chef : {eq.chefEquipe?.prenom} {eq.chefEquipe?.nom}
             </p>
-            <p>{eq.membres?.length || 0} membre(s)</p>
+            <span style={{ fontSize: '0.8rem', color: 'var(--texte-attenue)', marginTop: '8px', display: 'inline-block' }}>
+              {eq.membres?.length || 0} membre(s)
+            </span>
           </Link>
         ))}
       </div>
 
       {estManager && (
-        <>
+        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
           <h2>Créer une équipe</h2>
-          <form className="formulaire" onSubmit={gererCreation}>
+          <form onSubmit={gererCreation} className="formulaire" style={{ background: 'transparent', padding: 0, border: 'none' }}>
             {erreurFormulaire && <div className="message-erreur">{erreurFormulaire}</div>}
 
             <label htmlFor="nom_equipe">Nom de l'équipe</label>
@@ -114,18 +124,12 @@ export default function Equipes() {
                 </option>
               ))}
             </select>
-            {chefsDisponibles.length === 0 && (
-              <p className="note">
-                Aucun utilisateur avec le rôle "chef_equipe" pour l'instant — l'administrateur doit
-                d'abord en créer un.
-              </p>
-            )}
 
-            <button type="submit" disabled={envoiEnCours}>
+            <button type="submit" style={{ marginTop: '20px' }} disabled={envoiEnCours}>
               {envoiEnCours ? 'Création...' : "Créer l'équipe"}
             </button>
           </form>
-        </>
+        </div>
       )}
     </Layout>
   );

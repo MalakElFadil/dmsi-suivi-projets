@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import StatusBadge from '../components/ui/StatusBadge';
 
 export default function Projets() {
   const { estManager } = useAuth();
@@ -59,39 +60,48 @@ export default function Projets() {
 
   return (
     <Layout>
-      <h1>Projets</h1>
+      <div className="entete-page">
+        <h1>Projets</h1>
+        <p className="sous-titre-page">Liste exhaustive de l'ensemble des projets de la structure</p>
+      </div>
 
-      {chargement && <p>Chargement...</p>}
+      {chargement && <p className="sous-titre-page">Chargement...</p>}
       {erreur && <div className="message-erreur">{erreur}</div>}
 
-      <table className="tableau-simple">
-        <thead>
-          <tr>
-            <th>Nom du projet</th>
-            <th>Équipe</th>
-            <th>Statut</th>
-            <th>Avancement</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projets.map((p) => (
-            <tr key={p.id_projet}>
-              <td>
-                <Link to={`/projets/${p.id_projet}`}>{p.nom_projet}</Link>
-              </td>
-              <td>{p.Equipe?.nom_equipe}</td>
-              <td>{p.statut}</td>
-              <td>{p.pourcentage_avancement}%</td>
+      <div className="panneau" style={{ padding: 0, overflow: 'hidden' }}>
+        <table className="table-dmsi">
+          <thead>
+            <tr>
+              <th>Nom du projet</th>
+              <th>Équipe assignée</th>
+              <th>Statut</th>
+              <th>Avancement</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {projets.map((p) => (
+              <tr key={p.id_projet}>
+                <td>
+                  <Link to={`/projets/${p.id_projet}`} style={{ fontWeight: 600 }}>
+                    {p.nom_projet}
+                  </Link>
+                </td>
+                <td style={{ color: 'var(--texte-attenue)' }}>{p.Equipe?.nom_equipe || 'Non assignée'}</td>
+                <td><StatusBadge statut={p.statut} /></td>
+                <td style={{ color: 'var(--texte-attenue)', fontWeight: 500 }}>{p.pourcentage_avancement}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {estManager && (
-        <>
-          <h2>Créer un projet</h2>
-          <p className="note">Un projet n'a pas de date de fin propre — celle-ci n'existe qu'au niveau de ses sous-projets.</p>
-          <form className="formulaire" onSubmit={gererCreation}>
+        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
+          <h2>Créer un nouveau projet</h2>
+          <p className="sous-titre-page" style={{ marginBottom: '16px' }}>
+            La date de fin est déterminée dynamiquement par les sous-projets.
+          </p>
+          <form onSubmit={gererCreation} className="formulaire" style={{ background: 'transparent', padding: 0, border: 'none' }}>
             {erreurFormulaire && <div className="message-erreur">{erreurFormulaire}</div>}
 
             <label htmlFor="nom_projet">Nom du projet</label>
@@ -120,9 +130,14 @@ export default function Projets() {
               required
             />
 
-            <label htmlFor="id_equipe">Équipe</label>
-            <select id="id_equipe" value={idEquipe} onChange={(e) => setIdEquipe(e.target.value)} required>
-              <option value="">-- Choisir une équipe --</option>
+            <label htmlFor="id_equipe">Équipe responsable</label>
+            <select
+              id="id_equipe"
+              value={idEquipe}
+              onChange={(e) => setIdEquipe(e.target.value)}
+              required
+            >
+              <option value="">-- Sélectionner une équipe --</option>
               {equipesDisponibles.map((eq) => (
                 <option key={eq.id_equipe} value={eq.id_equipe}>
                   {eq.nom_equipe}
@@ -130,11 +145,11 @@ export default function Projets() {
               ))}
             </select>
 
-            <button type="submit" disabled={envoiEnCours}>
-              {envoiEnCours ? 'Création...' : 'Créer le projet'}
+            <button type="submit" style={{ marginTop: '20px' }} disabled={envoiEnCours}>
+              {envoiEnCours ? 'Création en cours...' : 'Créer le projet'}
             </button>
           </form>
-        </>
+        </div>
       )}
     </Layout>
   );

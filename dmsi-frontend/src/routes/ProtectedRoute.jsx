@@ -13,7 +13,11 @@ export default function ProtectedRoute({ children, rolesAutorises }) {
   const { estConnecte, utilisateur, chargement } = useAuth();
 
   if (chargement) {
-    return <div className="chargement-page">Chargement...</div>;
+    return (
+      <div className="min-h-screen bg-canvas flex items-center justify-center text-ink-secondary text-sm">
+        Chargement...
+      </div>
+    );
   }
 
   if (!estConnecte) {

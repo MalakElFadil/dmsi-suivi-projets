@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import Layout from '../components/Layout';
 import ListeTaches from '../components/ListeTaches';
+import StatusBadge from '../components/ui/StatusBadge';
 
 export default function SousProjetDetail() {
   const { id } = useParams();
@@ -20,32 +21,36 @@ export default function SousProjetDetail() {
   useEffect(() => {
     setChargement(true);
     chargerSousProjet().finally(() => setChargement(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (chargement) return <Layout><p>Chargement...</p></Layout>;
+  if (chargement) return <Layout><p className="sous-titre-page">Chargement...</p></Layout>;
   if (erreur) return <Layout><div className="message-erreur">{erreur}</div></Layout>;
   if (!sousProjet) return null;
 
   return (
     <Layout>
-      <p>
-        <Link to={`/projets/${sousProjet.id_projet}`}>&larr; Retour au projet</Link>
-      </p>
-      <h1>{sousProjet.nom_sous_projet}</h1>
-      <p>{sousProjet.description}</p>
-      <p>
-        Statut :{' '}
-        <span className={`badge-statut badge-statut-${sousProjet.statut}`}>{sousProjet.statut}</span>
-        {' — '}Avancement : <strong>{sousProjet.pourcentage_avancement}%</strong>
-      </p>
-      <p>Équipe : {sousProjet.Equipe?.nom_equipe}</p>
-      <p>
-        Du {sousProjet.date_debut} au {sousProjet.date_fin_prevue}
-        {sousProjet.date_fin_reelle && ` (terminé le ${sousProjet.date_fin_reelle})`}
-      </p>
+      <Link to={`/projets/${sousProjet.id_projet}`} style={{ fontSize: '0.85rem', fontWeight: 500 }}>
+        &larr; Retour au projet principal
+      </Link>
 
-      <h2>Tâches</h2>
+      <div className="entete-page" style={{ marginTop: '12px' }}>
+        <h1>{sousProjet.nom_sous_projet}</h1>
+        <p className="sous-titre-page">{sousProjet.description}</p>
+
+        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center', marginTop: '12px' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <strong>Statut :</strong> <StatusBadge statut={sousProjet.statut} />
+          </span>
+          <span><strong>Avancement :</strong> {sousProjet.pourcentage_avancement}%</span>
+          <span><strong>Équipe :</strong> {sousProjet.Equipe?.nom_equipe}</span>
+          <span>
+            <strong>Période :</strong> Du {sousProjet.date_debut} au {sousProjet.date_fin_prevue}
+            {sousProjet.date_fin_reelle && ` (Clôturé le ${sousProjet.date_fin_reelle})`}
+          </span>
+        </div>
+      </div>
+
+      <h2>Tâches associées</h2>
       <ListeTaches
         typeConteneur="sous_projet"
         idConteneur={sousProjet.id_sous_projet}

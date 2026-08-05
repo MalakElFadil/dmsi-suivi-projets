@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const LIBELLES_ROLES = {
@@ -9,6 +9,17 @@ const LIBELLES_ROLES = {
   chef_equipe: "Chef d'équipe",
   membre_equipe: "Membre d'équipe",
 };
+
+const COULEURS_AVATAR = ['#0052CC', '#36B37E', '#6554C0', '#00B8D9', '#FF5630', '#FF8B00'];
+
+function couleurAvatar(texte = '') {
+  const somme = texte.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  return COULEURS_AVATAR[somme % COULEURS_AVATAR.length];
+}
+
+function initiales(prenom = '', nom = '') {
+  return `${prenom[0] || ''}${nom[0] || ''}`.toUpperCase();
+}
 
 export default function Layout({ children }) {
   const { utilisateur, deconnexion, estAdmin, estManager } = useAuth();
@@ -21,26 +32,49 @@ export default function Layout({ children }) {
 
   return (
     <div className="layout">
-      <header className="entete">
-        <Link to="/" className="entete-titre">
-          DMSI — Suivi des projets
+      <header className="barre-principale">
+        <Link to="/" className="logo">
+          <span className="logo-icone">D</span>
+          DMSI Suivi
         </Link>
 
-        <nav className="entete-nav">
-          <Link to="/">Tableau de bord</Link>
-          <Link to="/projets">Projets</Link>
-          {estManager && <Link to="/equipes">Équipes</Link>}
-          {estAdmin && <Link to="/administration">Administration</Link>}
-        </nav>
+        <div className="barre-recherche">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M18 18l-4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <input type="text" placeholder="Rechercher..." disabled />
+        </div>
 
-        <div className="entete-utilisateur">
-          <span>
-            {utilisateur?.prenom} {utilisateur?.nom}
-            <small> — {LIBELLES_ROLES[utilisateur?.role] || utilisateur?.role}</small>
-          </span>
-          <button onClick={gererDeconnexion}>Déconnexion</button>
+        <div className="barre-principale-droite">
+          <span className="libelle-role">{LIBELLES_ROLES[utilisateur?.role] || utilisateur?.role}</span>
+          <div className="avatar" style={{ background: couleurAvatar(utilisateur?.email || '') }}>
+            {initiales(utilisateur?.prenom, utilisateur?.nom)}
+          </div>
+          <button className="bouton-fantome" onClick={gererDeconnexion}>
+            Déconnexion
+          </button>
         </div>
       </header>
+
+      <nav className="barre-onglets">
+        <NavLink to="/" end className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+          Tableau de bord
+        </NavLink>
+        <NavLink to="/projets" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+          Projets
+        </NavLink>
+        {estManager && (
+          <NavLink to="/equipes" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+            Équipes
+          </NavLink>
+        )}
+        {estAdmin && (
+          <NavLink to="/administration" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+            Administration
+          </NavLink>
+        )}
+      </nav>
 
       <main className="contenu">{children}</main>
     </div>

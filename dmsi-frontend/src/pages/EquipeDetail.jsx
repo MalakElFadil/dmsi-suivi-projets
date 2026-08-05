@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import api from '../api/axios';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import Avatar from '../components/ui/Avatar';
 
 export default function EquipeDetail() {
   const { id } = useParams();
@@ -33,7 +34,6 @@ export default function EquipeDetail() {
     const promesses = [chargerEquipe()];
     if (estManager) promesses.push(chargerMembresDisponibles());
     Promise.all(promesses).finally(() => setChargement(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, estManager]);
 
   async function gererAjoutMembre(e) {
@@ -64,7 +64,7 @@ export default function EquipeDetail() {
     }
   }
 
-  if (chargement) return <Layout><p>Chargement...</p></Layout>;
+  if (chargement) return <Layout><p className="sous-titre-page">Chargement...</p></Layout>;
   if (erreur) return <Layout><div className="message-erreur">{erreur}</div></Layout>;
   if (!equipe) return null;
 
@@ -73,75 +73,83 @@ export default function EquipeDetail() {
 
   return (
     <Layout>
-      <h1>{equipe.nom_equipe}</h1>
-      <p>{equipe.description}</p>
-      <p>
-        Chef d'équipe : <strong>{equipe.chefEquipe?.prenom} {equipe.chefEquipe?.nom}</strong> (
-        {equipe.chefEquipe?.email})
-      </p>
+      <div className="entete-page">
+        <h1>{equipe.nom_equipe}</h1>
+        <p className="sous-titre-page">{equipe.description}</p>
+        <p style={{ marginTop: '8px', fontSize: '0.85rem' }}>
+          <strong>Chef d'équipe :</strong> {equipe.chefEquipe?.prenom} {equipe.chefEquipe?.nom} ({equipe.chefEquipe?.email})
+        </p>
+      </div>
 
       <h2>Membres ({equipe.membres?.length || 0})</h2>
       {erreurAction && <div className="message-erreur">{erreurAction}</div>}
 
       {equipe.membres?.length ? (
-        <table className="tableau-simple">
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>E-mail</th>
-              {estManager && <th></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {equipe.membres.map((m) => (
-              <tr key={m.id_utilisateur}>
-                <td>{m.prenom} {m.nom}</td>
-                <td>{m.email}</td>
-                {estManager && (
-                  <td>
-                    <button
-                      onClick={() => gererRetraitMembre(m.id_utilisateur)}
-                      disabled={actionEnCours}
-                    >
-                      Retirer
-                    </button>
-                  </td>
-                )}
+        <div className="panneau" style={{ padding: 0, overflow: 'hidden' }}>
+          <table className="table-dmsi">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Adresse E-mail</th>
+                {estManager && <th style={{ width: '80px' }}></th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {equipe.membres.map((m) => (
+                <tr key={m.id_utilisateur}>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <Avatar prenom={m.prenom} nom={m.nom} size="sm" />
+                      <span>{m.prenom} {m.nom}</span>
+                    </div>
+                  </td>
+                  <td style={{ color: 'var(--texte-attenue)' }}>{m.email}</td>
+                  {estManager && (
+                    <td style={{ textAlign: 'right' }}>
+                      <button
+                        onClick={() => gererRetraitMembre(m.id_utilisateur)}
+                        disabled={actionEnCours}
+                        style={{ background: 'var(--rouge-fond)', color: 'var(--rouge)', padding: '4px 8px', fontSize: '0.75rem' }}
+                      >
+                        Retirer
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <p>Aucun membre pour le moment.</p>
+        <p className="sous-titre-page">Aucun membre dans cette équipe pour l'instant.</p>
       )}
 
       {estManager && (
-        <>
-          <h2>Ajouter un membre</h2>
-          <form className="formulaire formulaire-ligne" onSubmit={gererAjoutMembre}>
-            <select
-              value={idMembreSelectionne}
-              onChange={(e) => setIdMembreSelectionne(e.target.value)}
-              required
-            >
-              <option value="">-- Choisir un utilisateur --</option>
-              {candidatsAjout.map((u) => (
-                <option key={u.id_utilisateur} value={u.id_utilisateur}>
-                  {u.prenom} {u.nom} ({u.email})
-                </option>
-              ))}
-            </select>
+        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
+          <h2>Ajouter un membre à l'équipe</h2>
+          <form onSubmit={gererAjoutMembre} style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginTop: '12px' }}>
+            <div style={{ flex: 1 }}>
+              <label htmlFor="select_membre" style={{ margin: 0, marginBottom: '4px' }}>Sélectionner un membre</label>
+              <select
+                id="select_membre"
+                value={idMembreSelectionne}
+                onChange={(e) => setIdMembreSelectionne(e.target.value)}
+                style={{ width: '100%' }}
+                required
+              >
+                <option value="">-- Choisir un utilisateur --</option>
+                {candidatsAjout.map((u) => (
+                  <option key={u.id_utilisateur} value={u.id_utilisateur}>
+                    {u.prenom} {u.nom} ({u.email})
+                  </option>
+                ))}
+              </select>
+            </div>
             <button type="submit" disabled={actionEnCours || candidatsAjout.length === 0}>
               Ajouter
             </button>
           </form>
-          {candidatsAjout.length === 0 && (
-            <p className="note">
-              Tous les utilisateurs "membre_equipe" disponibles sont déjà dans cette équipe (ou
-              aucun n'existe encore).
-            </p>
-          )}
-        </>
+        </div>
       )}
     </Layout>
   );

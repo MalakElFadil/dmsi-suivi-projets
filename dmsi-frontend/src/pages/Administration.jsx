@@ -22,26 +22,35 @@ export default function Administration() {
     <Layout>
       <h1>Administration</h1>
 
-      {chargement && <p>Chargement...</p>}
-      {erreur && <div className="message-erreur">{erreur}</div>}
+      {chargement && <p className="text-ink-secondary mt-4">Chargement...</p>}
+      {erreur && <div className="alert-error mt-4">{erreur}</div>}
 
       <h2>Divisions</h2>
-      <ul>
+      <div className="panel divide-y divide-line">
         {divisions.map((d) => (
-          <li key={d.id_division}>{d.nom_division}</li>
+          <div key={d.id_division} className="px-4 py-2.5 text-sm text-ink-primary">
+            {d.nom_division}
+          </div>
         ))}
-      </ul>
+        {divisions.length === 0 && !chargement && (
+          <p className="px-4 py-3 text-sm text-ink-secondary">Aucune division.</p>
+        )}
+      </div>
 
       <h2>Services</h2>
-      <ul>
+      <div className="panel divide-y divide-line">
         {services.map((s) => (
-          <li key={s.id_service}>
-            {s.nom_service} ({s.Division?.nom_division})
-          </li>
+          <div key={s.id_service} className="px-4 py-2.5 text-sm text-ink-primary flex justify-between">
+            <span>{s.nom_service}</span>
+            <span className="text-ink-secondary">{s.Division?.nom_division}</span>
+          </div>
         ))}
-      </ul>
+        {services.length === 0 && !chargement && (
+          <p className="px-4 py-3 text-sm text-ink-secondary">Aucun service.</p>
+        )}
+      </div>
 
-      <p className="note">
+      <p className="note mt-6">
         La gestion des comptes utilisateurs sera ajoutée dans une prochaine étape.
       </p>
     </Layout>

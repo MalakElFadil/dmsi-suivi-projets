@@ -27,33 +27,43 @@ export default function Login() {
   }
 
   return (
-    <div className="page-login">
-      <form className="carte-login" onSubmit={gererSoumission}>
-        <h1>Plateforme de suivi des projets</h1>
-        <p className="sous-titre">DMSI — Connexion</p>
+    <div className="min-h-screen bg-navy-950 flex items-center justify-center px-4">
+      <form
+        className="w-full max-w-sm panel bg-surface p-8"
+        onSubmit={gererSoumission}
+      >
+        <div className="flex items-center gap-2 mb-6">
+          <span className="w-2 h-7 bg-gold-400 rounded-sm" aria-hidden="true" />
+          <span className="text-ink-primary font-semibold tracking-wide text-lg">DMSI</span>
+        </div>
 
-        {erreur && <div className="message-erreur">{erreur}</div>}
+        <h1 className="text-lg">Plateforme de suivi des projets</h1>
+        <p className="text-sm text-ink-secondary mb-4">Connexion à votre espace</p>
 
-        <label htmlFor="email">E-mail</label>
+        {erreur && <div className="alert-error mb-2">{erreur}</div>}
+
+        <label className="field-label" htmlFor="email">E-mail</label>
         <input
           id="email"
           type="email"
+          className="field-input"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
           autoFocus
         />
 
-        <label htmlFor="mot_de_passe">Mot de passe</label>
+        <label className="field-label" htmlFor="mot_de_passe">Mot de passe</label>
         <input
           id="mot_de_passe"
           type="password"
+          className="field-input"
           value={motDePasse}
           onChange={(e) => setMotDePasse(e.target.value)}
           required
         />
 
-        <button type="submit" disabled={envoiEnCours}>
+        <button type="submit" className="btn w-full mt-6" disabled={envoiEnCours}>
           {envoiEnCours ? 'Connexion...' : 'Se connecter'}
         </button>
       </form>

@@ -1,7 +1,37 @@
 /* ============================================================
-   CSS minimal et purement fonctionnel.
-   À remplacer une fois les maquettes Figma disponibles.
+   Thème clair moderne inspiré de l'interface Jira Cloud.
    ============================================================ */
+
+:root {
+  --fond-page: #F4F5F7;
+  --fond-surface: #FFFFFF;
+  --fond-carte: #FFFFFF;
+  --fond-carte-survol: #FAFBFC;
+
+  --bordure: #DFE1E6;
+  --bordure-focus: #4C9AFF;
+
+  --texte-principal: #172B4D;
+  --texte-titre: #091E42;
+  --texte-attenue: #5E6C84;
+
+  --accent: #0052CC;
+  --accent-survol: #0747A6;
+  --accent-fond: #DEEBFF;
+
+  --vert: #36B37E;
+  --vert-fond: #E3FCEF;
+
+  --rouge: #DE350B;
+  --rouge-fond: #FFEBE6;
+
+  --gris: #5E6C84;
+  --gris-fond: #EBECF0;
+
+  --rayon: 4px;
+  --rayon-carte: 8px;
+  --ombre-carte: 0 1px 3px rgba(9, 30, 66, 0.08), 0 0 1px rgba(9, 30, 66, 0.31);
+}
 
 * {
   box-sizing: border-box;
@@ -9,398 +39,425 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: #f4f5f7;
-  color: #1a1a1a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  background: var(--fond-page);
+  color: var(--texte-principal);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 a {
-  color: #2e5cb8;
+  color: var(--accent);
   text-decoration: none;
 }
 
-button {
+a:hover {
+  text-decoration: underline;
+}
+
+h1, h2, h3, h4 {
+  color: var(--texte-titre);
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+h1 { font-size: 1.5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.1rem; margin-top: 24px; }
+h3 { font-size: 0.95rem; }
+
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  background: #2e5cb8;
-  color: white;
-  font-size: 0.95rem;
+  border-radius: var(--rayon);
+  padding: 6px 12px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease;
 }
 
-button:disabled {
-  opacity: 0.6;
+button:hover, .btn:hover {
+  background: var(--accent-survol);
+  text-decoration: none;
+}
+
+button:disabled, .btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+  filter: none;
 }
 
-/* ---------- Page de connexion ---------- */
-.page-login {
-  min-height: 100vh;
+.bouton-fantome {
+  background: transparent;
+  color: var(--texte-principal);
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.bouton-fantome:hover {
+  background: var(--gris-fond);
+  color: var(--texte-titre);
+}
+
+/* ============================================================
+   Barres d'en-tête et Navigation Jira
+   ============================================================ */
+.barre-principale {
+  background: var(--fond-surface);
+  border-bottom: 1px solid var(--bordure);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 56px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texte-titre);
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.logo-icone {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  color: #FFFFFF;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-weight: 800;
 }
 
-.carte-login {
-  background: white;
-  padding: 32px;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-}
-
-.carte-login h1 {
-  font-size: 1.2rem;
-  margin: 0 0 4px;
-}
-
-.sous-titre {
-  color: #666;
-  margin: 0 0 20px;
-}
-
-.carte-login label {
-  font-size: 0.85rem;
-  margin-bottom: 4px;
-  margin-top: 12px;
-}
-
-.carte-login input {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-.carte-login button {
-  margin-top: 20px;
-}
-
-.message-erreur {
-  background: #fde8e8;
-  color: #a83232;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  margin-bottom: 8px;
-}
-
-/* ---------- Layout général ---------- */
-.entete {
-  background: #1f3864;
-  color: white;
+.barre-recherche {
+  flex: 1;
+  max-width: 320px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 24px;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
+  background: #FAFBFC;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 6px 12px;
+  color: var(--texte-attenue);
 }
 
-.entete-titre {
-  color: white;
-  font-weight: bold;
-  font-size: 1.05rem;
+.barre-recherche:focus-within {
+  background: var(--fond-surface);
+  border-color: var(--bordure-focus);
+  box-shadow: 0 0 0 1px var(--bordure-focus);
 }
 
-.entete-nav {
-  display: flex;
-  gap: 16px;
+.barre-recherche input {
+  background: transparent;
+  border: none;
+  color: var(--texte-principal);
+  font-size: 0.875rem;
+  width: 100%;
 }
 
-.entete-nav a {
-  color: #d7e2f7;
+.barre-recherche input:focus {
+  outline: none;
 }
 
-.entete-utilisateur {
+.barre-principale-droite {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 0.9rem;
 }
 
-.entete-utilisateur small {
-  opacity: 0.75;
+.libelle-role {
+  font-size: 0.8rem;
+  color: var(--texte-attenue);
+  background: var(--gris-fond);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 500;
 }
 
-.contenu {
-  max-width: 1000px;
-  margin: 24px auto;
-  padding: 0 16px;
-}
-
-/* ---------- Tableau de bord ---------- */
-.cartes-indicateurs {
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
-  gap: 16px;
-  margin: 16px 0 32px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
-.carte-indicateur {
-  background: white;
-  border-radius: 8px;
-  padding: 16px 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  min-width: 120px;
-  text-align: center;
-}
-
-.carte-indicateur-nombre {
-  display: block;
-  font-size: 2rem;
-  font-weight: bold;
-  color: #1f3864;
-}
-
-.carte-indicateur-label {
-  font-size: 0.85rem;
-  color: #666;
-}
-
-.liste-projets-avancement {
+.barre-onglets {
+  background: var(--fond-surface);
+  border-bottom: 1px solid var(--bordure);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  padding: 0 20px;
 }
 
-.ligne-projet-avancement {
-  background: white;
-  border-radius: 6px;
-  padding: 12px 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  display: block;
-  color: inherit;
+.onglet {
+  color: var(--texte-attenue);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 12px 8px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s ease;
 }
 
-.ligne-projet-entete {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
+.onglet:hover {
+  color: var(--accent);
+  text-decoration: none;
 }
 
-.ligne-projet-nom {
+.onglet-actif {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
   font-weight: 600;
 }
 
-.ligne-projet-pourcentage {
-  font-size: 0.8rem;
-  color: #666;
+.contenu {
+  max-width: 1280px;
+  margin: 24px auto;
+  padding: 0 24px;
 }
 
+.entete-page {
+  margin-bottom: 24px;
+}
+
+.sous-titre-page {
+  color: var(--texte-attenue);
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+/* ============================================================
+   Cartes de Statistique & Panneaux
+   ============================================================ */
+.grille-cartes-stat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.carte-stat {
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  padding: 16px 20px;
+  box-shadow: var(--ombre-carte);
+}
+
+.carte-stat-nombre {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--texte-titre);
+  line-height: 1.2;
+}
+
+.carte-stat-label {
+  font-size: 0.8rem;
+  color: var(--texte-attenue);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.grille-tableau-bord {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grille-tableau-bord {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panneau {
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  padding: 20px;
+  box-shadow: var(--ombre-carte);
+}
+
+.panneau h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+.panneau-large {
+  min-width: 0;
+}
+
+.liste-avancement {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ligne-avancement {
+  display: block;
+  padding: 12px 16px;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bordure);
+  background: var(--fond-carte);
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ligne-avancement:hover {
+  border-color: var(--accent);
+  box-shadow: 0 1px 3px rgba(9, 30, 66, 0.13);
+  text-decoration: none;
+}
+
+.ligne-avancement-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ligne-avancement-nom {
+  font-weight: 600;
+  color: var(--texte-titre);
+}
+
+.ligne-avancement-pourcentage {
+  font-size: 0.75rem;
+  color: var(--texte-attenue);
+  font-weight: 500;
+}
+
+/* ============================================================
+   Badges et Barres de progression
+   ============================================================ */
 .barre-progression {
-  background: #e5e7eb;
+  background: #EBECF0;
   border-radius: 4px;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .barre-progression-remplissage {
-  background: #2e5cb8;
   height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
 }
 
 .badge-statut {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   padding: 2px 8px;
-  border-radius: 10px;
-  background: #eee;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
-.badge-statut-planifie { background: #e5e7eb; color: #444; }
-.badge-statut-en_cours { background: #dbeafe; color: #1e40af; }
-.badge-statut-en_retard { background: #fee2e2; color: #991b1b; }
-.badge-statut-termine { background: #dcfce7; color: #166534; }
+.badge-statut-planifie { background: var(--gris-fond); color: var(--gris); }
+.badge-statut-en_cours { background: var(--accent-fond); color: var(--accent); }
+.badge-statut-en_retard { background: var(--rouge-fond); color: var(--rouge); }
+.badge-statut-termine { background: var(--vert-fond); color: #006644; }
 
-/* ---------- Tableaux / listes / cartes génériques ---------- */
-.tableau-simple {
+/* ============================================================
+   Tableaux
+   ============================================================ */
+.tableau-simple, .table-dmsi {
   width: 100%;
-  border-collapse: collapse;
-  background: white;
-  border-radius: 6px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
   overflow: hidden;
+  box-shadow: var(--ombre-carte);
 }
 
-.tableau-simple th,
-.tableau-simple td {
+.tableau-simple th, .table-dmsi th,
+.tableau-simple td, .table-dmsi td {
   text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid #eee;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bordure);
 }
 
-.tableau-simple th {
-  background: #f0f2f5;
-  font-size: 0.85rem;
+.tableau-simple tr:last-child td, .table-dmsi tr:last-child td {
+  border-bottom: none;
 }
 
-.liste-cartes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+.tableau-simple th, .table-dmsi th {
+  background: #FAFBFC;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-attenue);
+  font-weight: 700;
 }
 
-.carte {
-  background: white;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  width: 240px;
+.tableau-simple tbody tr:hover, .table-dmsi tbody tr:hover {
+  background: var(--fond-carte-survol);
 }
 
-.note {
-  color: #888;
-  font-size: 0.85rem;
-  font-style: italic;
-}
-
-.chargement-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-}
-
-/* ---------- Formulaires ---------- */
-.formulaire {
-  background: white;
-  border-radius: 8px;
-  padding: 20px;
-  max-width: 420px;
+/* ============================================================
+   Formulaires
+   ============================================================ */
+.formulaire, .field-label {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.formulaire label {
-  font-size: 0.85rem;
+.field-label, label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--texte-attenue);
+  text-transform: uppercase;
   margin-top: 12px;
   margin-bottom: 4px;
 }
 
-.formulaire input,
-.formulaire select,
-.formulaire textarea {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1rem;
+.formulaire input, .formulaire select, .formulaire textarea,
+.field-input {
+  padding: 8px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  font-size: 0.875rem;
   font-family: inherit;
+  background: #FAFBFC;
+  color: var(--texte-principal);
+  transition: all 0.15s ease;
 }
 
-.formulaire button {
-  margin-top: 16px;
-  align-self: flex-start;
+.formulaire input:focus, .formulaire select:focus, .formulaire textarea:focus,
+.field-input:focus {
+  background: #FFFFFF;
+  border-color: var(--bordure-focus);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--bordure-focus);
 }
 
-.formulaire-ligne {
-  flex-direction: row;
-  align-items: center;
-  max-width: none;
-  gap: 12px;
-  padding: 12px 16px;
-}
-
-.formulaire-ligne select {
-  flex: 1;
-}
-
-.formulaire-ligne button {
-  margin-top: 0;
-}
-
-/* ---------- Tâches ---------- */
-.cellule-actions {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.cellule-actions select {
-  padding: 4px 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.cellule-actions button {
-  padding: 4px 10px;
+.message-erreur, .alert-error {
+  background: var(--rouge-fond);
+  color: var(--rouge);
+  padding: 10px 14px;
+  border-radius: var(--rayon);
   font-size: 0.85rem;
-}
-
-.selecteur-affectation {
-  display: flex;
-  gap: 6px;
-}
-
-.bloc-taches {
-  margin-bottom: 24px;
-}
-
-/* ---------- Diagramme de Gantt ---------- */
-.gantt-conteneur {
-  background: white;
-  border-radius: 8px;
-  padding: 16px 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  margin-bottom: 24px;
-}
-
-.gantt-axe {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: #888;
   margin-bottom: 12px;
-  padding-left: 160px;
+  border: 1px solid rgba(222, 53, 11, 0.2);
 }
-
-.gantt-groupe h4 {
-  margin: 16px 0 8px;
-  font-size: 0.9rem;
-  color: #1f3864;
-}
-
-.gantt-groupe:first-of-type h4 {
-  margin-top: 0;
-}
-
-.gantt-ligne {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.gantt-ligne-titre {
-  width: 148px;
-  flex-shrink: 0;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gantt-piste {
-  position: relative;
-  flex: 1;
-  height: 18px;
-  background: #f0f2f5;
-  border-radius: 4px;
-}
-
-.gantt-barre {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  border-radius: 4px;
-  min-width: 6px;
-}
-
-.gantt-barre-a_faire { background: #9ca3af; }
-.gantt-barre-en_cours { background: #3b82f6; }
-.gantt-barre-terminee { background: #22c55e; }
-.gantt-barre-en_retard { background: #ef4444; }
