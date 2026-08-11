@@ -49,4 +49,9 @@ function authorize(...rolesAutorises) {
 // des projets/sous-projets (délégation hiérarchique, voir conception UML).
 const ROLES_MANAGERS = ['directeur', 'chef_division', 'chef_service', 'chef_equipe'];
 
-module.exports = { authenticate, authorize, ROLES_MANAGERS };
+// Raccourci : tous les rôles concernés par le suivi de projets (tout le monde
+// SAUF l'administrateur, qui est un rôle purement technique — gestion des
+// comptes/divisions/services uniquement, sans visibilité sur les projets).
+const ROLES_SUIVI_PROJETS = [...ROLES_MANAGERS, 'membre_equipe'];
+
+module.exports = { authenticate, authorize, ROLES_MANAGERS, ROLES_SUIVI_PROJETS };

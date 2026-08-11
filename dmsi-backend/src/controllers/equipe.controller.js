@@ -1,9 +1,6 @@
 const { Equipe, EquipeMembre, Utilisateur, Tache, Projet, SousProjet } = require('../models');
 const { Op } = require('sequelize');
 
-/**
- * GET /api/equipes
- */
 exports.lister = async (req, res) => {
   try {
     const equipes = await Equipe.findAll({
@@ -18,9 +15,6 @@ exports.lister = async (req, res) => {
   }
 };
 
-/**
- * GET /api/equipes/:id
- */
 exports.recuperer = async (req, res) => {
   try {
     const equipe = await Equipe.findByPk(req.params.id, {
@@ -38,11 +32,6 @@ exports.recuperer = async (req, res) => {
   }
 };
 
-/**
- * GET /api/equipes/:id/taches?non_affectees=true
- * Liste les tâches de tous les projets/sous-projets de l'équipe.
- * Utilisé pour l'écran d'auto-affectation d'un membre.
- */
 exports.listerTaches = async (req, res) => {
   try {
     const idEquipe = req.params.id;
@@ -70,11 +59,6 @@ exports.listerTaches = async (req, res) => {
   }
 };
 
-/**
- * POST /api/equipes
- * Réservé aux rôles managers. id_chef_equipe doit être un utilisateur
- * ayant le rôle chef_equipe (vérifié ici + par trigger en base, en filet).
- */
 exports.creer = async (req, res) => {
   try {
     const { nom_equipe, description, id_chef_equipe } = req.body || {};
@@ -97,9 +81,6 @@ exports.creer = async (req, res) => {
   }
 };
 
-/**
- * PUT /api/equipes/:id
- */
 exports.modifier = async (req, res) => {
   try {
     const equipe = await Equipe.findByPk(req.params.id);
@@ -130,9 +111,6 @@ exports.modifier = async (req, res) => {
   }
 };
 
-/**
- * DELETE /api/equipes/:id
- */
 exports.supprimer = async (req, res) => {
   try {
     const equipe = await Equipe.findByPk(req.params.id);
@@ -152,10 +130,6 @@ exports.supprimer = async (req, res) => {
   }
 };
 
-/**
- * POST /api/equipes/:id/membres
- * Corps attendu : { id_utilisateur }
- */
 exports.ajouterMembre = async (req, res) => {
   try {
     const equipe = await Equipe.findByPk(req.params.id);
@@ -190,9 +164,6 @@ exports.ajouterMembre = async (req, res) => {
   }
 };
 
-/**
- * DELETE /api/equipes/:id/membres/:id_utilisateur
- */
 exports.retirerMembre = async (req, res) => {
   try {
     const { id, id_utilisateur } = req.params;

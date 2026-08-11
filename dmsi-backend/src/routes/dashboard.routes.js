@@ -1,11 +1,10 @@
 const router = require('express').Router();
 const dashboardController = require('../controllers/dashboard.controller');
-const { authenticate } = require('../middleware/auth.middleware');
+const { authenticate, authorize, ROLES_SUIVI_PROJETS } = require('../middleware/auth.middleware');
 
-// Toutes en lecture seule, accessibles à tout utilisateur connecté
-router.get('/indicateurs', authenticate, dashboardController.indicateurs);
-router.get('/repartition-statuts', authenticate, dashboardController.repartitionParStatut);
-router.get('/avancement-projets', authenticate, dashboardController.avancementProjets);
-router.get('/gantt/:id_projet', authenticate, dashboardController.gantt);
+router.get('/indicateurs', authenticate, authorize(...ROLES_SUIVI_PROJETS), dashboardController.indicateurs);
+router.get('/repartition-statuts', authenticate, authorize(...ROLES_SUIVI_PROJETS), dashboardController.repartitionParStatut);
+router.get('/avancement-projets', authenticate, authorize(...ROLES_SUIVI_PROJETS), dashboardController.avancementProjets);
+router.get('/gantt/:id_projet', authenticate, authorize(...ROLES_SUIVI_PROJETS), dashboardController.gantt);
 
 module.exports = router;

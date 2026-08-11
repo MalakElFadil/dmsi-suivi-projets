@@ -1,10 +1,6 @@
 const { Op } = require('sequelize');
 const { Tache, SousProjet, Projet } = require('../models');
 
-/**
- * Recalcule le % d'avancement et le statut d'un sous-projet à partir
- * du statut de ses tâches : (tâches terminées / tâches totales) × 100.
- */
 async function recalculerAvancementSousProjet(id_sous_projet) {
   const sousProjet = await SousProjet.findByPk(id_sous_projet);
   if (!sousProjet) return null;
@@ -27,12 +23,6 @@ async function recalculerAvancementSousProjet(id_sous_projet) {
   return sousProjet;
 }
 
-/**
- * Recalcule le % d'avancement et le statut d'un projet en comptant
- * TOUTES les tâches qui en dépendent : ses tâches directes ET celles
- * de tous ses sous-projets confondus (voir cahier des charges / conception UML).
- * Le projet n'a pas de date de fin propre, donc jamais de statut "en_retard" ici.
- */
 async function recalculerAvancementProjet(id_projet) {
   const projet = await Projet.findByPk(id_projet);
   if (!projet) return null;
@@ -60,13 +50,6 @@ async function recalculerAvancementProjet(id_projet) {
   return projet;
 }
 
-/**
- * Point d'entrée unique : à appeler après toute création, suppression ou
- * changement de statut d'une tâche. Détecte le conteneur (projet ou
- * sous-projet) et propage le recalcul jusqu'au projet parent.
- *
- * @param {{id_projet: number|null, id_sous_projet: number|null}} conteneur
- */
 async function recalculerAvancement({ id_projet, id_sous_projet }) {
   if (id_sous_projet) {
     const sousProjet = await recalculerAvancementSousProjet(id_sous_projet);

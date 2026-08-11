@@ -3,32 +3,25 @@ import api from '../api/axios';
 
 const AuthContext = createContext(null);
 
-// Rôles managers : mêmes fonctionnalités de gestion des projets/sous-projets
-// (voir cahier des charges — délégation hiérarchique en cascade)
 export const ROLES_MANAGERS = ['directeur', 'chef_division', 'chef_service', 'chef_equipe'];
 
 export function AuthProvider({ children }) {
   const [utilisateur, setUtilisateur] = useState(null);
   const [chargement, setChargement] = useState(true);
 
-  // Au premier chargement de l'app, on tente de restaurer la session
-  // à partir du token stocké (utilisateur qui rafraîchit la page).
   useEffect(() => {
     const token = localStorage.getItem('dmsi_token');
     const utilisateurStocke = localStorage.getItem('dmsi_utilisateur');
 
     if (token && utilisateurStocke) {
       setUtilisateur(JSON.parse(utilisateurStocke));
-      // On vérifie que le token est toujours valide auprès du serveur.
       api
         .get('/auth/me')
         .then((res) => {
           setUtilisateur(res.data.utilisateur);
           localStorage.setItem('dmsi_utilisateur', JSON.stringify(res.data.utilisateur));
         })
-        .catch(() => {
-          // L'intercepteur axios gère déjà la redirection en cas de 401
-        })
+        .catch(() => {})
         .finally(() => setChargement(false));
     } else {
       setChargement(false);

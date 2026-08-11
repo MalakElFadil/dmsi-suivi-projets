@@ -1,8 +1,5 @@
 const { Projet, SousProjet, Tache, Equipe, Utilisateur } = require('../models');
 
-/**
- * GET /api/projets (+ ?id_equipe=X pour filtrer)
- */
 exports.lister = async (req, res) => {
   try {
     const options = { include: [{ model: Equipe }] };
@@ -16,10 +13,6 @@ exports.lister = async (req, res) => {
   }
 };
 
-/**
- * GET /api/projets/:id
- * Inclut ses sous-projets ET ses tâches directes.
- */
 exports.recuperer = async (req, res) => {
   try {
     const projet = await Projet.findByPk(req.params.id, {
@@ -38,11 +31,6 @@ exports.recuperer = async (req, res) => {
   }
 };
 
-/**
- * POST /api/projets
- * Réservé aux rôles managers. Un projet n'a qu'une date de début
- * (pas de date de fin propre, voir cahier des charges).
- */
 exports.creer = async (req, res) => {
   try {
     const { nom_projet, description, date_debut, id_equipe } = req.body || {};
@@ -65,11 +53,6 @@ exports.creer = async (req, res) => {
   }
 };
 
-/**
- * PUT /api/projets/:id
- * Ne permet pas de modifier le statut ni le % d'avancement directement :
- * ces champs sont recalculés automatiquement à partir des tâches.
- */
 exports.modifier = async (req, res) => {
   try {
     const projet = await Projet.findByPk(req.params.id);
@@ -98,11 +81,6 @@ exports.modifier = async (req, res) => {
   }
 };
 
-/**
- * DELETE /api/projets/:id
- * Cascade en base : supprime aussi ses sous-projets, tâches directes,
- * et les tâches de ses sous-projets (ON DELETE CASCADE).
- */
 exports.supprimer = async (req, res) => {
   try {
     const projet = await Projet.findByPk(req.params.id);

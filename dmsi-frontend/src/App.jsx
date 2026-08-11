@@ -6,10 +6,10 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Projets from './pages/Projets';
 import ProjetDetail from './pages/ProjetDetail';
-import Equipes from './pages/Equipes';
-import Administration from './pages/Administration';
-import EquipeDetail from './pages/EquipeDetail';
 import SousProjetDetail from './pages/SousProjetDetail';
+import Equipes from './pages/Equipes';
+import EquipeDetail from './pages/EquipeDetail';
+import Administration from './pages/Administration';
 
 export default function App() {
   return (
@@ -21,7 +21,7 @@ export default function App() {
           <Route
             path="/"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute rolesAutorises={['directeur', 'chef_division', 'chef_service', 'chef_equipe', 'membre_equipe']}>
                 <Dashboard />
               </ProtectedRoute>
             }
@@ -30,7 +30,7 @@ export default function App() {
           <Route
             path="/projets"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute rolesAutorises={['directeur', 'chef_division', 'chef_service', 'chef_equipe', 'membre_equipe']}>
                 <Projets />
               </ProtectedRoute>
             }
@@ -39,7 +39,7 @@ export default function App() {
           <Route
             path="/projets/:id"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute rolesAutorises={['directeur', 'chef_division', 'chef_service', 'chef_equipe', 'membre_equipe']}>
                 <ProjetDetail />
               </ProtectedRoute>
             }
@@ -48,7 +48,7 @@ export default function App() {
           <Route
             path="/sous-projets/:id"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute rolesAutorises={['directeur', 'chef_division', 'chef_service', 'chef_equipe', 'membre_equipe']}>
                 <SousProjetDetail />
               </ProtectedRoute>
             }
@@ -69,8 +69,8 @@ export default function App() {
               <ProtectedRoute rolesAutorises={['directeur', 'chef_division', 'chef_service', 'chef_equipe']}>
                 <EquipeDetail />
               </ProtectedRoute>
-           }
-         />
+            }
+          />
 
           <Route
             path="/administration"

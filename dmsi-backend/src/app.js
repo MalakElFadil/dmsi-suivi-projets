@@ -22,10 +22,7 @@ app.get('/api/health/db', async (req, res) => {
   }
 });
 
-// Les routes métier 
-app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/divisions', require('./routes/division.routes'));
-app.use('/api/services', require('./routes/service.routes'));
+// Routes métier
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/divisions', require('./routes/division.routes'));
 app.use('/api/services', require('./routes/service.routes'));
@@ -35,7 +32,6 @@ app.use('/api/sous-projets', require('./routes/sousProjet.routes'));
 app.use('/api/taches', require('./routes/tache.routes'));
 app.use('/api/dashboard', require('./routes/dashboard.routes'));
 app.use('/api/utilisateurs', require('./routes/utilisateur.routes'));
-
 
 // Gestion des routes inconnues
 app.use((req, res) => {
