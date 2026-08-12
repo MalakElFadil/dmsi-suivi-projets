@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { routeAccueil } from '../utils/roles';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -16,8 +17,8 @@ export default function Login() {
     setErreur('');
     setEnvoiEnCours(true);
     try {
-      await connexion(email, motDePasse);
-      navigate('/');
+      const utilisateur = await connexion(email, motDePasse);
+      navigate(routeAccueil(utilisateur.role));
     } catch (err) {
       const message = err.response?.data?.message || 'Impossible de se connecter. Réessayez.';
       setErreur(message);

@@ -7,6 +7,13 @@ import { useAuth } from '../context/AuthContext';
 import DiagrammeGantt from '../components/DiagrammeGantt';
 import StatusBadge from '../components/ui/StatusBadge';
 
+const COULEURS_STATUT = {
+  planifie: '#5E6C84',
+  en_cours: '#0052CC',
+  en_retard: '#DE350B',
+  termine: '#36B37E',
+};
+
 export default function ProjetDetail() {
   const { id } = useParams();
   const { estManager } = useAuth();
@@ -14,6 +21,7 @@ export default function ProjetDetail() {
   const [projet, setProjet] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
 
   const [nomSousProjet, setNomSousProjet] = useState('');
   const [description, setDescription] = useState('');
@@ -32,6 +40,7 @@ export default function ProjetDetail() {
   useEffect(() => {
     setChargement(true);
     chargerProjet().finally(() => setChargement(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   async function gererCreationSousProjet(e) {
@@ -51,6 +60,7 @@ export default function ProjetDetail() {
       setDescription('');
       setDateDebut('');
       setDateFinPrevue('');
+      setFormulaireOuvert(false);
       await chargerProjet();
     } catch (err) {
       setErreurFormulaire(err.response?.data?.message || 'Impossible de créer le sous-projet.');
@@ -68,7 +78,7 @@ export default function ProjetDetail() {
       <div className="entete-page">
         <h1>{projet.nom_projet}</h1>
         <p className="sous-titre-page">{projet.description}</p>
-        
+
         <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center', marginTop: '12px' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <strong>Statut :</strong> <StatusBadge statut={projet.statut} />
@@ -84,6 +94,12 @@ export default function ProjetDetail() {
           </span>
           <span><strong>Date de début :</strong> {projet.date_debut}</span>
         </div>
+        <div className="barre-progression" style={{ marginTop: '14px', maxWidth: '480px' }}>
+          <div
+            className="barre-progression-remplissage"
+            style={{ width: `${projet.pourcentage_avancement}%`, background: COULEURS_STATUT[projet.statut] || '#0052CC' }}
+          />
+        </div>
       </div>
 
       <h2>Tâches directes du projet</h2>
@@ -94,24 +110,87 @@ export default function ProjetDetail() {
         onAvancementChange={chargerProjet}
       />
 
-      <h2>Sous-projets</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '32px' }}>
+        <h2 style={{ margin: 0 }}>Sous-projets</h2>
+        {estManager && (
+          <button className="btn" onClick={() => setFormulaireOuvert((v) => !v)}>
+            {formulaireOuvert ? 'Fermer' : '+ Nouveau sous-projet'}
+          </button>
+        )}
+      </div>
+
+      {formulaireOuvert && (
+        <form className="panneau" onSubmit={gererCreationSousProjet} style={{ marginTop: 14, marginBottom: 20 }}>
+          {erreurFormulaire && <div className="alert-error">{erreurFormulaire}</div>}
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '0 16px' }}>
+            <div>
+              <label className="field-label" htmlFor="nom_sous_projet">Nom du sous-projet</label>
+              <input
+                id="nom_sous_projet"
+                className="field-input"
+                type="text"
+                value={nomSousProjet}
+                onChange={(e) => setNomSousProjet(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="date_debut_sp">Date de début</label>
+              <input
+                id="date_debut_sp"
+                className="field-input"
+                type="date"
+                value={dateDebut}
+                onChange={(e) => setDateDebut(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="date_fin_prevue">Date de fin prévue</label>
+              <input
+                id="date_fin_prevue"
+                className="field-input"
+                type="date"
+                value={dateFinPrevue}
+                onChange={(e) => setDateFinPrevue(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <label className="field-label" htmlFor="description_sp">Description</label>
+          <textarea
+            id="description_sp"
+            className="field-input"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+          />
+
+          <button className="btn" type="submit" style={{ marginTop: 16 }} disabled={envoiEnCours}>
+            {envoiEnCours ? 'Création...' : 'Créer le sous-projet'}
+          </button>
+        </form>
+      )}
+
       {projet.SousProjets?.length ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px' }}>
+        <div className="grille-sous-projets">
           {projet.SousProjets.map((sp) => (
-            <Link
-              to={`/sous-projets/${sp.id_sous_projet}`}
-              className="panneau"
-              style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}
-              key={sp.id_sous_projet}
-            >
-              <h3 style={{ marginBottom: '8px' }}>{sp.nom_sous_projet}</h3>
+            <Link to={`/sous-projets/${sp.id_sous_projet}`} className="carte-sous-projet" key={sp.id_sous_projet}>
+              <span className="carte-sous-projet-titre">{sp.nom_sous_projet}</span>
               <StatusBadge statut={sp.statut} />
-              <p style={{ margin: '12px 0 4px 0', fontSize: '0.85rem' }}>
-                Avancement : <strong>{sp.pourcentage_avancement}%</strong>
-              </p>
-              <span className="sous-titre-page" style={{ fontSize: '0.78rem' }}>
-                Échéance : {sp.date_fin_prevue}
-              </span>
+              <div className="barre-progression" style={{ marginTop: 12 }}>
+                <div
+                  className="barre-progression-remplissage"
+                  style={{ width: `${sp.pourcentage_avancement}%`, background: COULEURS_STATUT[sp.statut] || '#0052CC' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span className="ligne-avancement-pourcentage">{sp.pourcentage_avancement}% complété</span>
+                <span className="carte-sous-projet-echeance" style={{ marginTop: 0 }}>
+                  Échéance : {sp.date_fin_prevue}
+                </span>
+              </div>
             </Link>
           ))}
         </div>
@@ -119,55 +198,8 @@ export default function ProjetDetail() {
         <p className="sous-titre-page">Aucun sous-projet associé.</p>
       )}
 
-      <h2>Diagramme de Gantt</h2>
+      <h2 style={{ marginTop: '32px' }}>Diagramme de Gantt</h2>
       <DiagrammeGantt idProjet={projet.id_projet} />
-
-      {estManager && (
-        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
-          <h2>Ajouter un sous-projet</h2>
-          {erreurFormulaire && <div className="message-erreur">{erreurFormulaire}</div>}
-          <form onSubmit={gererCreationSousProjet} className="formulaire" style={{ background: 'transparent', padding: 0, border: 'none' }}>
-            <label htmlFor="nom_sous_projet">Nom du sous-projet</label>
-            <input
-              id="nom_sous_projet"
-              type="text"
-              value={nomSousProjet}
-              onChange={(e) => setNomSousProjet(e.target.value)}
-              required
-            />
-
-            <label htmlFor="description_sp">Description</label>
-            <textarea
-              id="description_sp"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-            />
-
-            <label htmlFor="date_debut_sp">Date de début</label>
-            <input
-              id="date_debut_sp"
-              type="date"
-              value={dateDebut}
-              onChange={(e) => setDateDebut(e.target.value)}
-              required
-            />
-
-            <label htmlFor="date_fin_prevue">Date de fin prévue</label>
-            <input
-              id="date_fin_prevue"
-              type="date"
-              value={dateFinPrevue}
-              onChange={(e) => setDateFinPrevue(e.target.value)}
-              required
-            />
-
-            <button type="submit" style={{ marginTop: '16px' }} disabled={envoiEnCours}>
-              {envoiEnCours ? 'Création...' : 'Créer le sous-projet'}
-            </button>
-          </form>
-        </div>
-      )}
     </Layout>
   );
 }

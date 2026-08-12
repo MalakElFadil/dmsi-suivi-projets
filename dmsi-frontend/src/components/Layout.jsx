@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { routeAccueil } from '../utils/roles';
 
 const LIBELLES_ROLES = {
   administrateur: 'Administrateur',
@@ -33,7 +34,7 @@ export default function Layout({ children }) {
   return (
     <div className="layout">
       <header className="barre-principale">
-        <Link to="/" className="logo">
+        <Link to={routeAccueil(utilisateur?.role)} className="logo">
           <span className="logo-icone">D</span>
           DMSI Suivi
         </Link>
@@ -58,21 +59,25 @@ export default function Layout({ children }) {
       </header>
 
       <nav className="barre-onglets">
-        <NavLink to="/" end className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
-          Tableau de bord
-        </NavLink>
-        <NavLink to="/projets" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
-          Projets
-        </NavLink>
-        {estManager && (
-          <NavLink to="/equipes" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
-            Équipes
-          </NavLink>
-        )}
-        {estAdmin && (
+        {estAdmin ? (
+          // Rôle purement technique : aucune visibilité sur les projets/équipes.
           <NavLink to="/administration" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
             Administration
           </NavLink>
+        ) : (
+          <>
+            <NavLink to="/" end className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+              Tableau de bord
+            </NavLink>
+            <NavLink to="/projets" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+              Projets
+            </NavLink>
+            {estManager && (
+              <NavLink to="/equipes" className={({ isActive }) => (isActive ? 'onglet onglet-actif' : 'onglet')}>
+                Équipes
+              </NavLink>
+            )}
+          </>
         )}
       </nav>
 

@@ -1,9 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/ui/StatusBadge';
+
+const COULEURS_STATUT = {
+  planifie: '#5E6C84',
+  en_cours: '#0052CC',
+  en_retard: '#DE350B',
+  termine: '#36B37E',
+};
 
 export default function Projets() {
   const { estManager } = useAuth();
@@ -12,6 +19,10 @@ export default function Projets() {
   const [equipesDisponibles, setEquipesDisponibles] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+
+  const [recherche, setRecherche] = useState('');
+  const [filtreStatut, setFiltreStatut] = useState('');
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
 
   const [nomProjet, setNomProjet] = useState('');
   const [description, setDescription] = useState('');
@@ -50,6 +61,7 @@ export default function Projets() {
       setDescription('');
       setDateDebut('');
       setIdEquipe('');
+      setFormulaireOuvert(false);
       await chargerProjets();
     } catch (err) {
       setErreurFormulaire(err.response?.data?.message || 'Impossible de créer le projet.');
@@ -58,6 +70,15 @@ export default function Projets() {
     }
   }
 
+  const projetsFiltres = useMemo(() => {
+    const q = recherche.trim().toLowerCase();
+    return projets.filter((p) => {
+      const correspondRecherche = !q || p.nom_projet.toLowerCase().includes(q);
+      const correspondStatut = !filtreStatut || p.statut === filtreStatut;
+      return correspondRecherche && correspondStatut;
+    });
+  }, [projets, recherche, filtreStatut]);
+
   return (
     <Layout>
       <div className="entete-page">
@@ -65,92 +86,125 @@ export default function Projets() {
         <p className="sous-titre-page">Liste exhaustive de l'ensemble des projets de la structure</p>
       </div>
 
-      {chargement && <p className="sous-titre-page">Chargement...</p>}
       {erreur && <div className="message-erreur">{erreur}</div>}
 
-      <div className="panneau" style={{ padding: 0, overflow: 'hidden' }}>
-        <table className="table-dmsi">
-          <thead>
-            <tr>
-              <th>Nom du projet</th>
-              <th>Équipe assignée</th>
-              <th>Statut</th>
-              <th>Avancement</th>
-            </tr>
-          </thead>
-          <tbody>
-            {projets.map((p) => (
-              <tr key={p.id_projet}>
-                <td>
-                  <Link to={`/projets/${p.id_projet}`} style={{ fontWeight: 600 }}>
-                    {p.nom_projet}
-                  </Link>
-                </td>
-                <td style={{ color: 'var(--texte-attenue)' }}>{p.Equipe?.nom_equipe || 'Non assignée'}</td>
-                <td><StatusBadge statut={p.statut} /></td>
-                <td style={{ color: 'var(--texte-attenue)', fontWeight: 500 }}>{p.pourcentage_avancement}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="barre-outils-kanban">
+        <div className="recherche-kanban">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M18 18l-4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Rechercher un projet..."
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+          />
+        </div>
+
+        <select className="filtre-kanban" value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)}>
+          <option value="">Tous statuts</option>
+          <option value="planifie">Planifié</option>
+          <option value="en_cours">En cours</option>
+          <option value="en_retard">En retard</option>
+          <option value="termine">Terminé</option>
+        </select>
+
+        {estManager && (
+          <button className="btn" onClick={() => setFormulaireOuvert((v) => !v)}>
+            {formulaireOuvert ? 'Fermer' : '+ Nouveau projet'}
+          </button>
+        )}
       </div>
 
-      {estManager && (
-        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
-          <h2>Créer un nouveau projet</h2>
-          <p className="sous-titre-page" style={{ marginBottom: '16px' }}>
+      {formulaireOuvert && (
+        <form className="panneau" onSubmit={gererCreation} style={{ marginBottom: 20 }}>
+          {erreurFormulaire && <div className="alert-error">{erreurFormulaire}</div>}
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0 16px' }}>
+            <div>
+              <label className="field-label" htmlFor="nom_projet">Nom du projet</label>
+              <input
+                id="nom_projet"
+                className="field-input"
+                type="text"
+                value={nomProjet}
+                onChange={(e) => setNomProjet(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="id_equipe">Équipe responsable</label>
+              <select
+                id="id_equipe"
+                className="field-input"
+                value={idEquipe}
+                onChange={(e) => setIdEquipe(e.target.value)}
+                required
+              >
+                <option value="">-- Sélectionner --</option>
+                {equipesDisponibles.map((eq) => (
+                  <option key={eq.id_equipe} value={eq.id_equipe}>{eq.nom_equipe}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <label className="field-label" htmlFor="description">Description</label>
+          <textarea
+            id="description"
+            className="field-input"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={2}
+          />
+
+          <label className="field-label" htmlFor="date_debut">Date de début</label>
+          <input
+            id="date_debut"
+            className="field-input"
+            type="date"
+            value={dateDebut}
+            onChange={(e) => setDateDebut(e.target.value)}
+            required
+            style={{ maxWidth: 220 }}
+          />
+
+          <p className="sous-titre-page" style={{ margin: '4px 0 0' }}>
             La date de fin est déterminée dynamiquement par les sous-projets.
           </p>
-          <form onSubmit={gererCreation} className="formulaire" style={{ background: 'transparent', padding: 0, border: 'none' }}>
-            {erreurFormulaire && <div className="message-erreur">{erreurFormulaire}</div>}
 
-            <label htmlFor="nom_projet">Nom du projet</label>
-            <input
-              id="nom_projet"
-              type="text"
-              value={nomProjet}
-              onChange={(e) => setNomProjet(e.target.value)}
-              required
-            />
-
-            <label htmlFor="description">Description</label>
-            <textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-            />
-
-            <label htmlFor="date_debut">Date de début</label>
-            <input
-              id="date_debut"
-              type="date"
-              value={dateDebut}
-              onChange={(e) => setDateDebut(e.target.value)}
-              required
-            />
-
-            <label htmlFor="id_equipe">Équipe responsable</label>
-            <select
-              id="id_equipe"
-              value={idEquipe}
-              onChange={(e) => setIdEquipe(e.target.value)}
-              required
-            >
-              <option value="">-- Sélectionner une équipe --</option>
-              {equipesDisponibles.map((eq) => (
-                <option key={eq.id_equipe} value={eq.id_equipe}>
-                  {eq.nom_equipe}
-                </option>
-              ))}
-            </select>
-
-            <button type="submit" style={{ marginTop: '20px' }} disabled={envoiEnCours}>
-              {envoiEnCours ? 'Création en cours...' : 'Créer le projet'}
-            </button>
-          </form>
-        </div>
+          <button className="btn" type="submit" style={{ marginTop: 16 }} disabled={envoiEnCours}>
+            {envoiEnCours ? 'Création en cours...' : 'Créer le projet'}
+          </button>
+        </form>
       )}
+
+      {chargement && <p className="sous-titre-page">Chargement...</p>}
+
+      {!chargement && projetsFiltres.length === 0 && (
+        <p className="sous-titre-page">Aucun projet ne correspond à ces critères.</p>
+      )}
+
+      <div className="liste-avancement">
+        {projetsFiltres.map((p) => (
+          <Link to={`/projets/${p.id_projet}`} key={p.id_projet} className="ligne-avancement">
+            <div className="ligne-avancement-entete">
+              <span className="ligne-avancement-nom">{p.nom_projet}</span>
+              <StatusBadge statut={p.statut} />
+            </div>
+            <div className="barre-progression">
+              <div
+                className="barre-progression-remplissage"
+                style={{ width: `${p.pourcentage_avancement}%`, background: COULEURS_STATUT[p.statut] || '#0052CC' }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span className="ligne-avancement-pourcentage">{p.Equipe?.nom_equipe || 'Équipe non assignée'}</span>
+              <span className="ligne-avancement-pourcentage">{p.pourcentage_avancement}% complété</span>
+            </div>
+          </Link>
+        ))}
+      </div>
     </Layout>
   );
 }

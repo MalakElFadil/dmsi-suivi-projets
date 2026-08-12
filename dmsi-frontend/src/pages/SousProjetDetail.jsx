@@ -5,6 +5,13 @@ import Layout from '../components/Layout';
 import ListeTaches from '../components/ListeTaches';
 import StatusBadge from '../components/ui/StatusBadge';
 
+const COULEURS_STATUT = {
+  planifie: '#5E6C84',
+  en_cours: '#0052CC',
+  en_retard: '#DE350B',
+  termine: '#36B37E',
+};
+
 export default function SousProjetDetail() {
   const { id } = useParams();
   const [sousProjet, setSousProjet] = useState(null);
@@ -21,6 +28,7 @@ export default function SousProjetDetail() {
   useEffect(() => {
     setChargement(true);
     chargerSousProjet().finally(() => setChargement(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   if (chargement) return <Layout><p className="sous-titre-page">Chargement...</p></Layout>;
@@ -47,6 +55,16 @@ export default function SousProjetDetail() {
             <strong>Période :</strong> Du {sousProjet.date_debut} au {sousProjet.date_fin_prevue}
             {sousProjet.date_fin_reelle && ` (Clôturé le ${sousProjet.date_fin_reelle})`}
           </span>
+        </div>
+
+        <div className="barre-progression" style={{ marginTop: '14px', maxWidth: '480px' }}>
+          <div
+            className="barre-progression-remplissage"
+            style={{
+              width: `${sousProjet.pourcentage_avancement}%`,
+              background: COULEURS_STATUT[sousProjet.statut] || '#0052CC',
+            }}
+          />
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../api/axios';
 import Layout from '../components/Layout';
@@ -16,6 +16,8 @@ export default function EquipeDetail() {
   const [erreur, setErreur] = useState('');
   const [erreurAction, setErreurAction] = useState('');
   const [actionEnCours, setActionEnCours] = useState(false);
+  const [recherche, setRecherche] = useState('');
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
 
   function chargerEquipe() {
     return api
@@ -34,6 +36,7 @@ export default function EquipeDetail() {
     const promesses = [chargerEquipe()];
     if (estManager) promesses.push(chargerMembresDisponibles());
     Promise.all(promesses).finally(() => setChargement(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, estManager]);
 
   async function gererAjoutMembre(e) {
@@ -43,6 +46,7 @@ export default function EquipeDetail() {
     try {
       await api.post(`/equipes/${id}/membres`, { id_utilisateur: idMembreSelectionne });
       setIdMembreSelectionne('');
+      setFormulaireOuvert(false);
       await chargerEquipe();
     } catch (err) {
       setErreurAction(err.response?.data?.message || "Impossible d'ajouter ce membre.");
@@ -64,6 +68,13 @@ export default function EquipeDetail() {
     }
   }
 
+  const membresFiltres = useMemo(() => {
+    const q = recherche.trim().toLowerCase();
+    const membres = equipe?.membres || [];
+    if (!q) return membres;
+    return membres.filter((m) => `${m.prenom} ${m.nom}`.toLowerCase().includes(q));
+  }, [equipe, recherche]);
+
   if (chargement) return <Layout><p className="sous-titre-page">Chargement...</p></Layout>;
   if (erreur) return <Layout><div className="message-erreur">{erreur}</div></Layout>;
   if (!equipe) return null;
@@ -81,60 +92,39 @@ export default function EquipeDetail() {
         </p>
       </div>
 
-      <h2>Membres ({equipe.membres?.length || 0})</h2>
-      {erreurAction && <div className="message-erreur">{erreurAction}</div>}
+      {erreurAction && <div className="alert-error">{erreurAction}</div>}
 
-      {equipe.membres?.length ? (
-        <div className="panneau" style={{ padding: 0, overflow: 'hidden' }}>
-          <table className="table-dmsi">
-            <thead>
-              <tr>
-                <th>Nom</th>
-                <th>Adresse E-mail</th>
-                {estManager && <th style={{ width: '80px' }}></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {equipe.membres.map((m) => (
-                <tr key={m.id_utilisateur}>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Avatar prenom={m.prenom} nom={m.nom} size="sm" />
-                      <span>{m.prenom} {m.nom}</span>
-                    </div>
-                  </td>
-                  <td style={{ color: 'var(--texte-attenue)' }}>{m.email}</td>
-                  {estManager && (
-                    <td style={{ textAlign: 'right' }}>
-                      <button
-                        onClick={() => gererRetraitMembre(m.id_utilisateur)}
-                        disabled={actionEnCours}
-                        style={{ background: 'var(--rouge-fond)', color: 'var(--rouge)', padding: '4px 8px', fontSize: '0.75rem' }}
-                      >
-                        Retirer
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="barre-outils-kanban">
+        <div className="recherche-kanban">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M18 18l-4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Rechercher un membre..."
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+          />
         </div>
-      ) : (
-        <p className="sous-titre-page">Aucun membre dans cette équipe pour l'instant.</p>
-      )}
 
-      {estManager && (
-        <div className="panneau" style={{ marginTop: '28px', maxWidth: '480px' }}>
-          <h2>Ajouter un membre à l'équipe</h2>
-          <form onSubmit={gererAjoutMembre} style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginTop: '12px' }}>
-            <div style={{ flex: 1 }}>
-              <label htmlFor="select_membre" style={{ margin: 0, marginBottom: '4px' }}>Sélectionner un membre</label>
+        {estManager && (
+          <button className="btn" onClick={() => setFormulaireOuvert((v) => !v)}>
+            {formulaireOuvert ? 'Fermer' : '+ Ajouter un membre'}
+          </button>
+        )}
+      </div>
+
+      {formulaireOuvert && (
+        <form className="panneau" onSubmit={gererAjoutMembre} style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: 240 }}>
+              <label className="field-label" htmlFor="select_membre">Sélectionner un utilisateur</label>
               <select
                 id="select_membre"
+                className="field-input"
                 value={idMembreSelectionne}
                 onChange={(e) => setIdMembreSelectionne(e.target.value)}
-                style={{ width: '100%' }}
                 required
               >
                 <option value="">-- Choisir un utilisateur --</option>
@@ -145,11 +135,41 @@ export default function EquipeDetail() {
                 ))}
               </select>
             </div>
-            <button type="submit" disabled={actionEnCours || candidatsAjout.length === 0}>
+            <button className="btn" type="submit" disabled={actionEnCours || candidatsAjout.length === 0}>
               Ajouter
             </button>
-          </form>
+          </div>
+        </form>
+      )}
+
+      <p className="panneau-entete-titre" style={{ marginBottom: 4 }}>
+        Membres ({equipe.membres?.length || 0})
+      </p>
+
+      {membresFiltres.length ? (
+        <div className="grille-sous-projets">
+          {membresFiltres.map((m) => (
+            <div className="panneau" key={m.id_utilisateur} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Avatar prenom={m.prenom} nom={m.nom} size="md" />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, color: 'var(--texte-titre)' }}>{m.prenom} {m.nom}</div>
+                <div className="sous-titre-page" style={{ fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.email}</div>
+              </div>
+              {estManager && (
+                <button
+                  className="bouton-fantome"
+                  onClick={() => gererRetraitMembre(m.id_utilisateur)}
+                  disabled={actionEnCours}
+                  style={{ color: 'var(--rouge)', fontSize: '0.78rem' }}
+                >
+                  Retirer
+                </button>
+              )}
+            </div>
+          ))}
         </div>
+      ) : (
+        <p className="sous-titre-page">Aucun membre ne correspond.</p>
       )}
     </Layout>
   );
