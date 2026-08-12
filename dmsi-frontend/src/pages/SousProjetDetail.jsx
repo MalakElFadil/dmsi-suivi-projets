@@ -4,6 +4,8 @@ import api from '../api/axios';
 import Layout from '../components/Layout';
 import ListeTaches from '../components/ListeTaches';
 import StatusBadge from '../components/ui/StatusBadge';
+import MetaBar from '../components/ui/MetaBar';
+import { IconeStatut, IconeAvancement, IconeEquipe, IconeCalendrier } from '../components/ui/icones';
 
 const COULEURS_STATUT = {
   planifie: '#5E6C84',
@@ -45,17 +47,20 @@ export default function SousProjetDetail() {
         <h1>{sousProjet.nom_sous_projet}</h1>
         <p className="sous-titre-page">{sousProjet.description}</p>
 
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center', marginTop: '12px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <strong>Statut :</strong> <StatusBadge statut={sousProjet.statut} />
-          </span>
-          <span><strong>Avancement :</strong> {sousProjet.pourcentage_avancement}%</span>
-          <span><strong>Équipe :</strong> {sousProjet.Equipe?.nom_equipe}</span>
-          <span>
-            <strong>Période :</strong> Du {sousProjet.date_debut} au {sousProjet.date_fin_prevue}
-            {sousProjet.date_fin_reelle && ` (Clôturé le ${sousProjet.date_fin_reelle})`}
-          </span>
-        </div>
+        <MetaBar
+          items={[
+            { icone: IconeStatut, label: 'Statut', valeur: <StatusBadge statut={sousProjet.statut} /> },
+            { icone: IconeAvancement, label: 'Avancement', valeur: `${sousProjet.pourcentage_avancement}%` },
+            { icone: IconeEquipe, label: 'Équipe', valeur: sousProjet.Equipe?.nom_equipe },
+            {
+              icone: IconeCalendrier,
+              label: sousProjet.date_fin_reelle ? 'Clôturé le' : 'Période',
+              valeur: sousProjet.date_fin_reelle
+                ? sousProjet.date_fin_reelle
+                : `${sousProjet.date_debut} → ${sousProjet.date_fin_prevue}`,
+            },
+          ]}
+        />
 
         <div className="barre-progression" style={{ marginTop: '14px', maxWidth: '480px' }}>
           <div

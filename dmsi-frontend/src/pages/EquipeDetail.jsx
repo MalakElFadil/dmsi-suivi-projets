@@ -4,6 +4,7 @@ import api from '../api/axios';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import Avatar from '../components/ui/Avatar';
+import PersonneChip from '../components/ui/PersonneChip';
 
 export default function EquipeDetail() {
   const { id } = useParams();
@@ -87,9 +88,15 @@ export default function EquipeDetail() {
       <div className="entete-page">
         <h1>{equipe.nom_equipe}</h1>
         <p className="sous-titre-page">{equipe.description}</p>
-        <p style={{ marginTop: '8px', fontSize: '0.85rem' }}>
-          <strong>Chef d'équipe :</strong> {equipe.chefEquipe?.prenom} {equipe.chefEquipe?.nom} ({equipe.chefEquipe?.email})
-        </p>
+
+        {equipe.chefEquipe && (
+          <PersonneChip
+            role="Chef d'équipe"
+            prenom={equipe.chefEquipe.prenom}
+            nom={equipe.chefEquipe.nom}
+            detail={equipe.chefEquipe.email}
+          />
+        )}
       </div>
 
       {erreurAction && <div className="alert-error">{erreurAction}</div>}

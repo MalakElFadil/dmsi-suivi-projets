@@ -28,20 +28,17 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-navy-950 flex items-center justify-center px-4">
-      <form
-        className="w-full max-w-sm panel bg-surface p-8"
-        onSubmit={gererSoumission}
-      >
-        <div className="flex items-center gap-2 mb-6">
-          <span className="w-2 h-7 bg-gold-400 rounded-sm" aria-hidden="true" />
-          <span className="text-ink-primary font-semibold tracking-wide text-lg">DMSI</span>
+    <div className="page-connexion">
+      <form className="carte-connexion" onSubmit={gererSoumission}>
+        <div className="carte-connexion-logo">
+          <span className="logo-icone">D</span>
+          <span className="logo" style={{ fontSize: '1.05rem' }}>DMSI Suivi</span>
         </div>
 
-        <h1 className="text-lg">Plateforme de suivi des projets</h1>
-        <p className="text-sm text-ink-secondary mb-4">Connexion à votre espace</p>
+        <p className="carte-connexion-titre">Plateforme de suivi des projets</p>
+        <p className="carte-connexion-soustitre">Connexion à votre espace</p>
 
-        {erreur && <div className="alert-error mb-2">{erreur}</div>}
+        {erreur && <div className="alert-error">{erreur}</div>}
 
         <label className="field-label" htmlFor="email">E-mail</label>
         <input
@@ -64,7 +61,7 @@ export default function Login() {
           required
         />
 
-        <button type="submit" className="btn w-full mt-6" disabled={envoiEnCours}>
+        <button type="submit" className="btn" style={{ width: '100%', marginTop: 20 }} disabled={envoiEnCours}>
           {envoiEnCours ? 'Connexion...' : 'Se connecter'}
         </button>
       </form>

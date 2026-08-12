@@ -6,6 +6,8 @@ import ListeTaches from '../components/ListeTaches';
 import { useAuth } from '../context/AuthContext';
 import DiagrammeGantt from '../components/DiagrammeGantt';
 import StatusBadge from '../components/ui/StatusBadge';
+import MetaBar from '../components/ui/MetaBar';
+import { IconeStatut, IconeAvancement, IconeEquipe, IconeCalendrier } from '../components/ui/icones';
 
 const COULEURS_STATUT = {
   planifie: '#5E6C84',
@@ -79,21 +81,23 @@ export default function ProjetDetail() {
         <h1>{projet.nom_projet}</h1>
         <p className="sous-titre-page">{projet.description}</p>
 
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center', marginTop: '12px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <strong>Statut :</strong> <StatusBadge statut={projet.statut} />
-          </span>
-          <span><strong>Avancement :</strong> {projet.pourcentage_avancement}%</span>
-          <span>
-            <strong>Équipe :</strong>{' '}
-            {estManager ? (
-              <Link to={`/equipes/${projet.id_equipe}`}>{projet.Equipe?.nom_equipe}</Link>
-            ) : (
-              projet.Equipe?.nom_equipe
-            )}
-          </span>
-          <span><strong>Date de début :</strong> {projet.date_debut}</span>
-        </div>
+        <MetaBar
+          items={[
+            { icone: IconeStatut, label: 'Statut', valeur: <StatusBadge statut={projet.statut} /> },
+            { icone: IconeAvancement, label: 'Avancement', valeur: `${projet.pourcentage_avancement}%` },
+            {
+              icone: IconeEquipe,
+              label: 'Équipe',
+              valeur: estManager ? (
+                <Link to={`/equipes/${projet.id_equipe}`}>{projet.Equipe?.nom_equipe}</Link>
+              ) : (
+                projet.Equipe?.nom_equipe
+              ),
+            },
+            { icone: IconeCalendrier, label: 'Date de début', valeur: projet.date_debut },
+          ]}
+        />
+
         <div className="barre-progression" style={{ marginTop: '14px', maxWidth: '480px' }}>
           <div
             className="barre-progression-remplissage"

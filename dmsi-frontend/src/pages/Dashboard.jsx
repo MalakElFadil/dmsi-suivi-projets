@@ -161,13 +161,20 @@ export default function Dashboard() {
         </section>
 
         <section className="panneau panneau-large">
-          <p className="panneau-entete-titre">Avancement des projets</p>
-          <p className="panneau-entete-soustitre">Cliquez sur un projet pour voir le détail</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <div>
+              <p className="panneau-entete-titre">Projets récents</p>
+              <p className="panneau-entete-soustitre">Les 3 derniers projets démarrés</p>
+            </div>
+            <Link to="/projets" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+              Voir tous les projets →
+            </Link>
+          </div>
           {projets.length === 0 && !chargement && (
             <p className="sous-titre-page">Aucun projet répertorié pour le moment.</p>
           )}
           <div className="liste-avancement">
-            {projets.map((projet) => (
+            {projets.slice(0, 3).map((projet) => (
               <Link to={`/projets/${projet.id_projet}`} key={projet.id_projet} className="ligne-avancement">
                 <div className="ligne-avancement-entete">
                   <span className="ligne-avancement-nom">{projet.nom_projet}</span>

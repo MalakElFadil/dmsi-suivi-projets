@@ -66,8 +66,9 @@ exports.avancementProjets = async (req, res) => {
 
     const projets = await Projet.findAll({
       where,
-      attributes: ['id_projet', 'nom_projet', 'statut', 'pourcentage_avancement'],
+      attributes: ['id_projet', 'nom_projet', 'statut', 'pourcentage_avancement', 'date_debut'],
       include: [{ model: Equipe, attributes: ['id_equipe', 'nom_equipe'] }],
+      order: [['date_debut', 'DESC']],
     });
 
     res.json({ status: 'ok', projets });
