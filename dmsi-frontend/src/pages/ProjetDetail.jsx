@@ -24,11 +24,13 @@ export default function ProjetDetail() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+  const [equipesDisponibles, setEquipesDisponibles] = useState([]);
 
   const [nomSousProjet, setNomSousProjet] = useState('');
   const [description, setDescription] = useState('');
   const [dateDebut, setDateDebut] = useState('');
   const [dateFinPrevue, setDateFinPrevue] = useState('');
+  const [idEquipeSousProjet, setIdEquipeSousProjet] = useState('');
   const [erreurFormulaire, setErreurFormulaire] = useState('');
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
@@ -41,9 +43,23 @@ export default function ProjetDetail() {
 
   useEffect(() => {
     setChargement(true);
-    chargerProjet().finally(() => setChargement(false));
+    const promesses = [chargerProjet()];
+    if (estManager) {
+      promesses.push(api.get('/equipes').then((res) => setEquipesDisponibles(res.data.equipes)));
+    }
+    Promise.all(promesses).finally(() => setChargement(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, estManager]);
+
+  // Par défaut, on propose l'équipe du projet parent — mais rien n'empêche
+  // de choisir une équipe différente : chaque sous-projet a son propre id_equipe,
+  // totalement indépendant de celui du projet et des autres sous-projets.
+  useEffect(() => {
+    if (projet && !idEquipeSousProjet) {
+      setIdEquipeSousProjet(String(projet.id_equipe));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projet]);
 
   async function gererCreationSousProjet(e) {
     e.preventDefault();
@@ -56,12 +72,13 @@ export default function ProjetDetail() {
         description,
         date_debut: dateDebut,
         date_fin_prevue: dateFinPrevue,
-        id_equipe: projet.id_equipe,
+        id_equipe: idEquipeSousProjet,
       });
       setNomSousProjet('');
       setDescription('');
       setDateDebut('');
       setDateFinPrevue('');
+      setIdEquipeSousProjet(String(projet.id_equipe));
       setFormulaireOuvert(false);
       await chargerProjet();
     } catch (err) {
@@ -162,6 +179,29 @@ export default function ProjetDetail() {
             </div>
           </div>
 
+          <label className="field-label" htmlFor="id_equipe_sp">
+            Équipe responsable de ce sous-projet
+          </label>
+          <select
+            id="id_equipe_sp"
+            className="field-input"
+            value={idEquipeSousProjet}
+            onChange={(e) => setIdEquipeSousProjet(e.target.value)}
+            required
+          >
+            <option value="">-- Sélectionner une équipe --</option>
+            {equipesDisponibles.map((eq) => (
+              <option key={eq.id_equipe} value={eq.id_equipe}>
+                {eq.nom_equipe}
+                {String(eq.id_equipe) === String(projet.id_equipe) ? ' (équipe du projet)' : ''}
+              </option>
+            ))}
+          </select>
+          <p className="sous-titre-page" style={{ margin: '2px 0 0', fontSize: '0.78rem' }}>
+            Par défaut, l'équipe du projet est proposée, mais chaque sous-projet peut avoir sa
+            propre équipe, indépendante du projet et des autres sous-projets.
+          </p>
+
           <label className="field-label" htmlFor="description_sp">Description</label>
           <textarea
             id="description_sp"
@@ -183,6 +223,9 @@ export default function ProjetDetail() {
             <Link to={`/sous-projets/${sp.id_sous_projet}`} className="carte-sous-projet" key={sp.id_sous_projet}>
               <span className="carte-sous-projet-titre">{sp.nom_sous_projet}</span>
               <StatusBadge statut={sp.statut} />
+              <span className="carte-sous-projet-echeance" style={{ marginTop: 6 }}>
+                Équipe : {sp.Equipe?.nom_equipe || 'Non assignée'}
+              </span>
               <div className="barre-progression" style={{ marginTop: 12 }}>
                 <div
                   className="barre-progression-remplissage"

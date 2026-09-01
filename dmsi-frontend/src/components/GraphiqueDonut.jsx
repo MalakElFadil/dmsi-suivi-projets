@@ -1,10 +1,3 @@
-/**
- * Graphique en anneau simple, en SVG pur (pas de dépendance externe).
- * Props :
- *  - segments : [{ label, valeur, couleur }]
- *  - total : nombre total (affiché au centre)
- *  - libelleTotal : texte sous le nombre central
- */
 export default function GraphiqueDonut({ segments, total, libelleTotal }) {
   const rayon = 60;
   const epaisseur = 16;
